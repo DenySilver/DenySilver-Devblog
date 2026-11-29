@@ -1,6 +1,8 @@
 baseURL = "https://denysilver.github.io/DenySilver-Devblog/"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
+relativeURLs = true
+canonifyURLs = true
 
 [languages]
   [languages.en]
