@@ -1,0 +1,49 @@
+baseURL = "https://denysilver.github.io/DenySilver-Devblog/"
+defaultContentLanguage = "en"
+defaultContentLanguageInSubdir = false
+
+[languages]
+  [languages.en]
+    languageName = "EN"
+    languageCode = "en-US"
+    title = "DenyS1lv3r — Devblog"
+    weight = 1
+    [languages.en.params]
+      description = "Game development notes, OpenGL/LibGDX shaders, and Forged Pixel Dungeon devblog."
+      navBlog = "Devblog"
+      navProjects = "Projects"
+      readTime = "min read"
+      backLink = "← Back to timeline"
+      projectPosts = "Project articles →"
+      allTagPosts = "All devblog entries tagged"
+
+  [languages.ru]
+    languageName = "RU"
+    languageCode = "ru-RU"
+    title = "DenyS1lv3r — Девблог"
+    weight = 2
+    [languages.ru.params]
+      description = "Заметки о разработке игр, шейдерах OpenGL/LibGDX и ходе разработки Forged Pixel Dungeon."
+      navBlog = "Девблог"
+      navProjects = "Проекты"
+      readTime = "мин чтения"
+      backLink = "← Назад к хронологии"
+      projectPosts = "Статьи проекта →"
+      allTagPosts = "Все записи девблога по тегу"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+    [markup.goldmark.extensions]
+      taskList = true
+      table = true
+      strikethrough = true
+      typographer = true
+  [markup.highlight]
+    lineNos = true
+    lineNumbersInTable = false
+    noClasses = false
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]

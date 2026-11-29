@@ -1,0 +1,17 @@
+{{ define "main" }}
+<article class="post-full">
+    <a href="{{ "/" | relLangURL }}" class="back-link">{{ .Site.Params.backLink }}</a>
+    <header class="post-header">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "02 January 2006" }}</time>
+        <h1>{{ .Title }}</h1>
+        <div class="tags">
+            {{ range .Params.tags }}
+            <a href="{{ printf "/tags/%s/" (. | urlize) | relLangURL }}" class="tag">#{{ . }}</a>
+            {{ end }}
+        </div>
+    </header>
+    <div class="post-body">
+        {{ .Content }}
+    </div>
+</article>
+{{ end }}

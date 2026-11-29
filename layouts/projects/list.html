@@ -1,0 +1,25 @@
+{{ define "main" }}
+<section class="hero">
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+</section>
+
+<div class="projects-grid">
+    {{ range .Pages }}
+    <div class="project-card">
+        <div class="project-top">
+            <h2>{{ .Title }}</h2>
+            <span class="status-badge">{{ .Params.status }}</span>
+        </div>
+        <p>{{ .Params.summary }}</p>
+        <div class="project-actions">
+            {{ with .Params.project_tag }}
+            <a href="{{ printf "/tags/%s/" (. | urlize) | relLangURL }}" class="btn btn-primary">{{ $.Site.Params.projectPosts }}</a>
+            {{ end }}
+            {{ with .Params.itch }}<a href="{{ . }}" target="_blank" class="btn btn-ghost">itch.io</a>{{ end }}
+            {{ with .Params.repo }}<a href="{{ . }}" target="_blank" class="btn btn-ghost">GitHub</a>{{ end }}
+        </div>
+    </div>
+    {{ end }}
+</div>
+{{ end }}

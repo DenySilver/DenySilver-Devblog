@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forged Pixel Dungeon v0.1.0-EA: Pre-Release — DenyS1lv3r — Devblog</title>
+    <meta name="description" content="Game development notes, OpenGL/LibGDX shaders, and Forged Pixel Dungeon devblog.">
+    <link rel="alternate" type="application/rss+xml" title="DenyS1lv3r — Devblog" href="http://localhost:1313/index.xml">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a href="/" class="brand">DenyS1lv3r<span>.dev</span></a>
+            <nav class="nav-links">
+                <a href="/" class="">Devblog</a>
+                <a href="/projects/" class="">Projects</a>
+    
+                <div class="lang-switch">
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    <a href="/posts/first-post/" class="lang-btn active">EN</a>
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    <a href="/ru/posts/first-post/" class="lang-btn ">RU</a>
+                    
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-enter">
+        
+<article class="post-full">
+    <a href="/" class="back-link">← Back to timeline</a>
+    <header class="post-header">
+        <time datetime="2026-11-27">27 November 2026</time>
+        <h1>Forged Pixel Dungeon v0.1.0-EA: Pre-Release</h1>
+        <div class="tags">
+            
+            <a href="/tags/forged-pd/" class="tag">#Forged PD</a>
+            
+            <a href="/tags/announcement/" class="tag">#Announcement</a>
+            
+            <a href="/tags/devblog/" class="tag">#Devblog</a>
+            
+        </div>
+    </header>
+    <div class="post-body">
+        <p>Hey everyone! I’ve been working on <strong>Forged Pixel Dungeon</strong>, a fork of Shattered Pixel Dungeon focused on introducing technical, visual, and audio upgrades while keeping the core gameplay and balance completely vanilla.</p>
+<p>Right now, there is an early pre-release build up on GitHub, and I’d love to get feedback and bug reports from players to help polish the project into a full release.</p>
+<blockquote>
+<p><strong>Transparency Note:</strong> AI assistance was used during development in areas that were tough to wrap my head around at first (all custom sprites and my backend server were built entirely by myself), such as digging through the original game&rsquo;s codebase and figuring out how to structure the render pipeline. Because of that, the code in this early build can be a bit rough around the edges, and there will likely be bugs and crashes — please report anything you run into! My goal is to gradually phase out AI reliance as I get more comfortable with the engine&rsquo;s architecture toward the full release.</p>
+</blockquote>
+<h2 id="key-features">Key Features</h2>
+<ul>
+<li><strong>Dynamic lighting &amp; shader effects</strong> — smooth colored illumination across dungeon levels</li>
+<li><strong>Water reflections</strong> — real-time character reflections with sine-wave surface ripples</li>
+<li><strong>Bloom</strong> — selective glow for magic blobs, beams, and light emitters</li>
+<li><strong>Spatial audio</strong> — directional sound positioning (inspired by Warped PD)</li>
+<li><strong>Online leaderboards</strong> — built from scratch on a custom Java Spring Boot backend</li>
+<li><strong>Sandbox mode</strong> — built-in environment for testing and experimenting</li>
+</ul>
+<h3 id="links--downloads">Links &amp; Downloads</h3>
+<ul>
+<li><strong>GitHub Repository:</strong> <a href="https://github.com/DenySilver/forged-pixel-dungeon">DenySilver/forged-pixel-dungeon</a></li>
+<li><strong>Pre-release Build:</strong> <a href="https://github.com/DenySilver/forged-pixel-dungeon/releases/tag/v0.1.0-EA">v0.1.0-EA Release</a></li>
+</ul>
+<hr>
+<h2 id="under-the-hood-how-the-visual-overhaul-works">Under the Hood: How the Visual Overhaul Works</h2>
+<p>Since <strong>Noosa</strong> is a lightweight engine that renders all scene objects in a single pass, modifying the final image directly out of the box isn&rsquo;t really possible. To get around this, I built a custom <strong>7-FBO (Frame Buffer Object)</strong> pipeline on top of the standard rendering flow to intercept render outputs before they hit the screen, allowing them to be processed in stages.</p>
+<p>Noosa renders the dungeon tiles, mobs, and particles into the primary world buffer.</p>
+<p><img src="/img/vanilla.png" alt=""></p>
+<p>Visible character sprites are flipped vertically and drawn into <code>fboReflection</code>, allowing the water shader to sample them and create sine-wave ripples on the water&rsquo;s surface.</p>
+<p><img src="/img/Screenshot_20261127_210747.png" alt=""></p>
+<p>A lighting grid matching the level&rsquo;s dimensions is calculated on the CPU using <strong>Bresenham line-of-sight</strong> checks instead of the character&rsquo;s native field-of-view blocking parameter. This tiny grid is uploaded to a texture with <code>GL_LINEAR</code> filtering so the GPU smoothly upscales it across the entire screen.</p>
+<p><img src="/img/Screenshot_20261127_210741.png" alt=""></p>
+<p>Glowing emitters, beams, and magic blobs are drawn into a separate mask buffer.</p>
+<p><img src="/img/Screenshot_20261127_210751.png" alt=""></p>
+<p>Pixels below a certain brightness threshold are filtered out, and the remaining bright areas go through a two-pass Gaussian blur via a pair of <strong>ping-pong buffers</strong>.</p>
+<p><img src="/img/Screenshot_20261127_210755.png" alt=""></p>
+<p><code>SpriteBatch</code> blends everything together, applying an active post-processing shader if the player has a specific status effect.</p>
+<figure class="img-compare">
+    <img src="/img/forged.png" alt="After" class="img-after" loading="lazy">
+    <div class="img-before-wrap">
+        <img src="/img/vanilla.png" alt="Before" class="img-before" loading="lazy">
+    </div>
+    <div class="compare-handle">
+        <div class="compare-knob">&harr;</div>
+    </div>
+    <input type="range" min="0" max="100" value="50" class="compare-slider" aria-label="Сравнение изображений">
+    <figcaption>Vanilla Shattered PD vs. Forged PD (Dynamic Lighting, Reflections &amp; Bloom)</figcaption>
+</figure>
+<h3 id="technical-hurdles">Technical Hurdles</h3>
+<p>One of the trickiest hurdles was resolving conflicts between <strong>libGDX&rsquo;s <code>SpriteBatch</code></strong> and <strong>Noosa</strong>. They rely on different OpenGL states, and without resetting those states properly after <code>SpriteBatch</code> finishes, Noosa breaks on the next frame.</p>
+<p>As for the post-processing shaders, they were taken from <strong>gdx-vfx</strong> and adapted to fit the fork&rsquo;s rendering stages.</p>
+<hr>
+<p>That’s it for now! For this early build, I mainly want to gather your thoughts on the overall concept: what details you’d love (or hate) to see, what feels annoying, and what really works for you. Thanks for reading!</p>
+
+    </div>
+</article>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>Forged Pixel Dungeon &bull; Java / LibGDX / OpenGL</span>
+        </div>
+    </footer>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

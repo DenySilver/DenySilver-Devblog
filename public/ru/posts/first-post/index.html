@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head><script src="/livereload.js?mindelay=10&amp;v=2&amp;port=1313&amp;path=livereload" data-no-instant defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Forged Pixel Dungeon v0.1.0-EA: Пре-релиз — DenyS1lv3r — Девблог</title>
+    <meta name="description" content="Заметки о разработке игр, шейдерах OpenGL/LibGDX и ходе разработки Forged Pixel Dungeon.">
+    <link rel="alternate" type="application/rss+xml" title="DenyS1lv3r — Девблог" href="http://localhost:1313/index.xml">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a href="/ru/" class="brand">DenyS1lv3r<span>.dev</span></a>
+            <nav class="nav-links">
+                <a href="/ru/" class="">Девблог</a>
+                <a href="/ru/projects/" class="">Проекты</a>
+    
+                <div class="lang-switch">
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    <a href="/posts/first-post/" class="lang-btn ">EN</a>
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    
+                    <a href="/ru/posts/first-post/" class="lang-btn active">RU</a>
+                    
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-enter">
+        
+<article class="post-full">
+    <a href="/ru/" class="back-link">← Назад к хронологии</a>
+    <header class="post-header">
+        <time datetime="2026-11-29">29 November 2026</time>
+        <h1>Forged Pixel Dungeon v0.1.0-EA: Пре-релиз</h1>
+        <div class="tags">
+            
+            <a href="/ru/tags/forged-pd/" class="tag">#Forged PD</a>
+            
+            <a href="/ru/tags/announcement/" class="tag">#Announcement</a>
+            
+            <a href="/ru/tags/devblog/" class="tag">#Devblog</a>
+            
+        </div>
+    </header>
+    <div class="post-body">
+        <p>Всем привет! Я работаю над <strong>Forged Pixel Dungeon</strong> — форком Shattered Pixel Dungeon, который добавляет технические, визуальные и звуковые улучшения, оставляя базовый геймплей и игровой баланс полностью оригинальными.</p>
+<p>На GitHub уже доступна ранняя пре-релизная сборка, и мне очень пригодятся ваши отзывы и баг-репорты, чтобы довести проект до полноценного релиза.</p>
+<blockquote>
+<p><strong>Немного прозрачности:</strong> при разработке использовался ИИ в тех местах, в которых поначалу было сложно разобраться самостоятельно (все кастомные спрайты и бэкенд-сервер я написал полностью сам). Например, при изучении кодовой базы оригинальной игры и проектировании архитектуры рендер-пайплайна. Из-за этого код в ранней сборке местами сыроват, грязный, возможны баги и вылеты. Смело сообщайте обо всём, что встретите! Моя цель постепенно отказаться от помощи ИИ по мере того, как я буду глубже осваивать архитектуру движка к полному релизу.</p>
+</blockquote>
+<h2 id="основные-особенности">Основные особенности</h2>
+<ul>
+<li><strong>Динамическое освещение и шейдерные эффекты</strong> — плавный цветной свет на уровнях подземелья</li>
+<li><strong>Отражения в воде</strong> — отражения спрайтов персонажей в реальном времени с синусоидальной рябью</li>
+<li><strong>Bloom (свечение)</strong> — выборочное свечение для магических эффектов, лучей и источников света</li>
+<li><strong>Пространственный звук</strong> — позиционирование источников звука в пространстве (вдохновлено Warped PD)</li>
+<li><strong>Онлайн-таблица лидеров</strong> — написана с нуля на собственном бэкенде на Java Spring Boot</li>
+<li><strong>Режим песочницы (Sandbox)</strong> — встроенная среда для тестов и экспериментов</li>
+</ul>
+<h3 id="ссылки-и-скачивание">Ссылки и скачивание</h3>
+<ul>
+<li><strong>Репозиторий GitHub:</strong> <a href="https://github.com/DenySilver/forged-pixel-dungeon">DenySilver/forged-pixel-dungeon</a></li>
+<li><strong>Сборка пре-релиза:</strong> <a href="https://github.com/DenySilver/forged-pixel-dungeon/releases/tag/v0.1.0-EA">Релиз v0.1.0-EA</a></li>
+</ul>
+<hr>
+<h2 id="под-капотом-как-устроен-визуал">Под капотом: как устроен визуал</h2>
+<p>Поскольку <strong>Noosa</strong> — это легковесный движок, который рендерит все объекты сцены за один проход, модифицировать итоговое изображение практически невозможно. Чтобы обойти это ограничение, я построил кастомный пайплайн на <strong>7 FBO (Frame Buffer Object)</strong> поверх стандартного рендера. Он перехватывает кадр до вывода на экран и обрабатывает его поэтапно:</p>
+<p>Noosa отрисовывает тайлы подземелья, мобов и частицы в основной буфер сцены.</p>
+<p><img src="/img/vanilla.png" alt=""></p>
+<p>Видимые спрайты персонажей отражаются по вертикали и рисуются в <code>fboReflection</code>, после чего шейдер воды сэмплирует этот буфер и накладывает синусоидальную рябь на поверхность воды.</p>
+<p><img src="/img/Screenshot_20261127_210747.png" alt=""></p>
+<p>Сетка света под размер уровня рассчитывается на CPU с помощью алгоритма <strong>Брезенхэма</strong> вместо стандартного параметра блокировки обзора персонажа. Эта небольшая сетка загружается в текстуру с фильтрацией <code>GL_LINEAR</code>, благодаря чему GPU плавно растягивает её на весь экран.</p>
+<p><img src="/img/Screenshot_20261127_210741.png" alt=""></p>
+<p>Светящиеся эмиттеры, лучи и магические облака отрисовываются в отдельный буфер-маску.</p>
+<p><img src="/img/Screenshot_20261127_210751.png" alt=""></p>
+<p>Пиксели ниже заданного порога яркости отсекаются, а оставшиеся яркие области проходят через двухпроходное размытие по Гауссу с помощью пары <strong>ping-pong буферов</strong>.</p>
+<p><img src="/img/Screenshot_20261127_210755.png" alt=""></p>
+<p><code>SpriteBatch</code> объединяет все слои воедино и применяет активный пост-шейдер, если на игрока наложен определённый статус-эффект.</p>
+<figure class="img-compare">
+    <img src="/img/forged.png" alt="After" class="img-after" loading="lazy">
+    <div class="img-before-wrap">
+        <img src="/img/vanilla.png" alt="Before" class="img-before" loading="lazy">
+    </div>
+    <div class="compare-handle">
+        <div class="compare-knob">&harr;</div>
+    </div>
+    <input type="range" min="0" max="100" value="50" class="compare-slider" aria-label="Сравнение изображений">
+    <figcaption>Оригинальный Shattered PD и Forged PD (освещение, отражения и bloom)</figcaption>
+</figure>
+<h3 id="технические-сложности">Технические сложности</h3>
+<p>Одной из самых непростых задач оказалось устранение конфликтов между <strong><code>SpriteBatch</code> из libGDX</strong> и движком <strong>Noosa</strong>. Они опираются на разные состояния OpenGL, и если после завершения работы <code>SpriteBatch</code> не сбросить эти состояния корректно, рендер Noosa ломается на следующем же кадре.</p>
+<p>Что касается шейдеров постобработки — они взяты из библиотеки <strong>gdx-vfx</strong> и адаптированы под этапы рендеринга нашего форка.</p>
+<hr>
+<p>На этом пока всё! В этой ранней сборке мне особенно важно узнать ваше мнение об общей концепции: какие детали вы бы хотели (или не хотели) видеть, что раздражает, а что работает отлично. Спасибо за чтение!</p>
+
+    </div>
+</article>
+
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>Forged Pixel Dungeon &bull; Java / LibGDX / OpenGL</span>
+        </div>
+    </footer>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

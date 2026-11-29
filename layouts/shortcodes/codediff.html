@@ -1,0 +1,25 @@
+{{- $lang := .Get "lang" | default "java" -}}
+{{- $add := split (.Get "add" | default "") "," -}}
+{{- $del := split (.Get "del" | default "") "," -}}
+{{- $code := trim .Inner "\r\n" -}}
+{{- $highlighted := highlight $code $lang "linenos=false,noClasses=false" -}}
+{{- $lines := split $highlighted "\n" -}}
+
+<div class="codediff-wrap chroma">
+    {{- range $idx, $line := $lines -}}
+    {{- $num := string (add $idx 1) -}}
+    {{- $lineClass := "" -}}
+    {{- if in $add $num -}}
+    {{- $lineClass = " is-add" -}}
+    {{- else if in $del $num -}}
+    {{- $lineClass = " is-del" -}}
+    {{- end -}}
+    {{- $cleanLine := replaceRE `^.*<span class="line">(.*)</span>.*$` `$1` $line -}}
+    {{- $cleanLine = replaceRE `<span class="cl">(.*)</span>` `$1` $cleanLine -}}
+    {{- if or (ne (trim $cleanLine " ") "") (lt $idx (sub (len $lines) 1)) -}}
+    <div class="cd-row{{ $lineClass }}"><span class="cd-num">{{ $num }}</span><span class="cd-sign">{{ if in $add $num
+            }}+{{ else if in $del $num }}-{{ else }} {{ end }}</span><span class="cd-code">{{ $cleanLine | safeHTML
+            }}</span></div>
+    {{- end -}}
+    {{- end -}}
+</div>

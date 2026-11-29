@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Forged-Pd on DenyS1lv3r — Devblog</title>
+		<link>http://localhost:1313/tags/forged-pd/</link>
+		<description>Recent content in Forged-Pd on DenyS1lv3r — Devblog</description>
+		<generator>Hugo</generator>
+		<language>en-US</language>
+		
+		
+		
+		
+			<lastBuildDate>Fri, 27 Nov 2026 20:00:00 +0200</lastBuildDate>
+		
+			<atom:link href="http://localhost:1313/tags/forged-pd/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Forged Pixel Dungeon v0.1.0-EA: Pre-Release</title>
+				<link>http://localhost:1313/posts/first-post/</link>
+				<pubDate>Fri, 27 Nov 2026 20:00:00 +0200</pubDate>
+				<guid>http://localhost:1313/posts/first-post/</guid>
+				<description>Early pre-release announcement of Forged Pixel Dungeon - a Shattered PD fork with a custom rendering pipeline, dynamic lighting, water reflections, bloom, and Spring Boot leaderboards.</description>
+			</item>
+	</channel>
+</rss>

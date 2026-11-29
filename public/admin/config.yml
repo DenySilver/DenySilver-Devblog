@@ -1,0 +1,75 @@
+backend:
+  name: github
+  repo: DenyS1lv3r/forged-devblog
+  branch: main
+
+local_backend: true
+
+media_folder: "static/img"
+public_folder: "/img"
+
+i18n:
+  structure: multiple_files
+  locales: [en, ru]
+  default_locale: en
+
+collections:
+  - name: "pages"
+    label: "Страницы сайта"
+    i18n: true
+    files:
+      - name: "home"
+        label: "Главная (О себе и ссылки)"
+        file: "content/_index.{{locale}}.md"
+        i18n: true
+        fields:
+          - { label: "Заголовок страницы", name: "title", widget: "string", i18n: true }
+          - { label: "Бейдж над рамкой (About Me / О себе)", name: "about_title", widget: "string", i18n: true }
+          - label: "Ссылки (GitHub, itch.io, Telegram, Discord)"
+            name: "links"
+            widget: "list"
+            i18n: "duplicate"
+            fields:
+              - { label: "Название кнопки", name: "name", widget: "string" }
+              - { label: "URL", name: "url", widget: "string" }
+          - { label: "Текст о себе", name: "body", widget: "markdown", i18n: true }
+
+      - name: "projects_index"
+        label: "Страница «Проекты» (заголовок и описание)"
+        file: "content/projects/_index.{{locale}}.md"
+        i18n: true
+        fields:
+          - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+          - { label: "Вводный текст над карточками проектов", name: "body", widget: "markdown", i18n: true }
+
+  - name: "posts"
+    label: "Статьи девблога"
+    folder: "content/posts"
+    create: true
+    slug: "{{slug}}"
+    i18n: true
+    fields:
+      - { label: "Заголовок", name: "title", widget: "string", i18n: true }
+      - { label: "Дата", name: "date", widget: "datetime", i18n: "duplicate" }
+      - { label: "Теги", name: "tags", widget: "list", default: ["forged-pd"], i18n: "duplicate" }
+      - { label: "Краткое описание (для карточки)", name: "summary", widget: "text", i18n: true }
+      - label: "Текст статьи"
+        name: "body"
+        widget: "markdown"
+        i18n: true
+        hint: "Шпаргалка: Чекбоксы: - [x] Готово / - [ ] В работе | Цитата: > Текст | Шорткоды в кнопке «+»: Сравнение До/После, Code Diff, Спойлер"
+
+  - name: "projects"
+    label: "Проекты"
+    folder: "content/projects"
+    create: true
+    slug: "{{slug}}"
+    i18n: true
+    omit_files: ["_index.en.md", "_index.ru.md"]
+    fields:
+      - { label: "Название проекта", name: "title", widget: "string", i18n: true }
+      - { label: "Статус", name: "status", widget: "string", default: "В разработке", i18n: true }
+      - { label: "Тег проекта (для связи со статьями)", name: "project_tag", widget: "string", i18n: "duplicate" }
+      - { label: "Ссылка на itch.io", name: "itch", widget: "string", required: false, i18n: "duplicate" }
+      - { label: "Ссылка на GitHub", name: "repo", widget: "string", required: false, i18n: "duplicate" }
+      - { label: "Описание проекта", name: "summary", widget: "text", i18n: true }

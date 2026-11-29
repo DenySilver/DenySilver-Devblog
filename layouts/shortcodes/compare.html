@@ -1,0 +1,11 @@
+<figure class="img-compare">
+    <img src="{{ .Get "after" | relURL }}" alt="After" class="img-after" loading="lazy">
+    <div class="img-before-wrap">
+        <img src="{{ .Get "before" | relURL }}" alt="Before" class="img-before" loading="lazy">
+    </div>
+    <div class="compare-handle">
+        <div class="compare-knob">&harr;</div>
+    </div>
+    <input type="range" min="0" max="100" value="50" class="compare-slider" aria-label="Сравнение изображений">
+    {{ with .Get "caption" }}<figcaption>{{ . }}</figcaption>{{ end }}
+</figure>

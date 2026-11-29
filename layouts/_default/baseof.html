@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} — {{ .Site.Title }}{{ end }}</title>
+    <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Site.Params.description }}{{ end }}">
+    <link rel="alternate" type="application/rss+xml" title="{{ .Site.Title }}" href="{{ "index.xml" | absURL }}">
+    <link rel="stylesheet" href="{{ "css/style.css" | relURL }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container nav-bar">
+            <a href="{{ "/" | relLangURL }}" class="brand">DenyS1lv3r<span>.dev</span></a>
+            <nav class="nav-links">
+                <a href="{{ "/" | relLangURL }}" class="{{ if .IsHome }}active{{ end }}">{{ .Site.Params.navBlog }}</a>
+                <a href="{{ "/projects/" | relLangURL }}" class="{{ if eq .Section "projects" }}active{{ end }}">{{ .Site.Params.navProjects }}</a>
+    
+                <div class="lang-switch">
+                    {{ $currentLang := .Site.Language.Lang }}
+                    {{ range .Site.Languages }}
+                    {{ $targetLang := .Lang }}
+                    {{ $href := .Lang | relLangURL }}
+                    {{ range $.AllTranslations }}
+                    {{ if eq .Language.Lang $targetLang }}
+                    {{ $href = .RelPermalink }}
+                    {{ end }}
+                    {{ end }}
+                    <a href="{{ $href }}" class="lang-btn {{ if eq $currentLang $targetLang }}active{{ end }}">{{ .LanguageName }}</a>
+                    {{ end }}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container page-enter">
+        {{ block "main" . }}{{ end }}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <span>Forged Pixel Dungeon &bull; Java / LibGDX / OpenGL</span>
+        </div>
+    </footer>
+
+    <script src="{{ "js/app.js" | relURL }}"></script>
+</body>
+</html>

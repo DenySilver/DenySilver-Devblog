@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DenyS1lv3r — Devblog Admin</title>
+</head>
+<body>
+  <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  <script>
+    const basePath = window.location.pathname.replace(/\/admin\/?.*$/, '');
+    const fullOrigin = window.location.origin + basePath;
+
+    const resolveImg = (src) => {
+      if (!src) return '';
+      if (src.startsWith('blob:') || src.startsWith('http://') || src.startsWith('https://')) return src;
+      return `${fullOrigin}/${src.replace(/^\/+/, '')}`;
+    };
+
+    const escapeHtml = (str) => String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    CMS.registerPreviewStyle(`${fullOrigin}/css/style.css`);
+    CMS.registerPreviewStyle(`${fullOrigin}/admin/preview.css`);
+
+    CMS.registerEditorComponent({
+      id: 'compare',
+      label: 'Сравнение До / После',
+      fields: [
+        { name: 'before', label: 'Картинка ДО', widget: 'image' },
+        { name: 'after', label: 'Картинка ПОСЛЕ', widget: 'image' },
+        { name: 'caption', label: 'Подпись', widget: 'string', required: false }
+      ],
+      pattern: /^\s*{{<\s*compare\b([^>]+)>}}\s*$/m,
+      fromBlock: match => {
+        const attrs = match[1];
+        const b = (attrs.match(/before="([^"]*)"/) || [])[1] || '';
+        const a = (attrs.match(/after="([^"]*)"/) || [])[1] || '';
+        return {
+          before: b ? '/' + b.replace(/^\/+/, '') : '',
+          after: a ? '/' + a.replace(/^\/+/, '') : '',
+          caption: (attrs.match(/caption="([^"]*)"/) || [])[1] || ''
+        };
+      },
+      toBlock: obj => {
+        const b = (obj.before || '').replace(/^\/+/, '');
+        const a = (obj.after || '').replace(/^\/+/, '');
+        const cap = obj.caption ? ` caption="${obj.caption}"` : '';
+        return `{{< compare before="${b}" after="${a}"${cap} >}}`;
+      },
+      toPreview: obj => [
+        '<figure class="img-compare">',
+        '<div class="cmp-stage">',
+        `<img src="${resolveImg(obj.after)}" alt="After" class="cmp-after">`,
+        `<div class="cmp-resize"><img src="${resolveImg(obj.before)}" alt="Before" class="cmp-before"></div>`,
+        '</div>',
+        `<figcaption>${escapeHtml(obj.caption) || 'Сравнение До / После (потяни за ползунок)'}</figcaption>`,
+        '</figure>'
+      ].join('')
+    });
+
+    CMS.registerEditorComponent({
+      id: 'codediff',
+      label: 'Code Diff (с подсветкой)',
+      fields: [
+        { name: 'lang', label: 'Язык (java, glsl, cpp)', widget: 'string', default: 'java' },
+        { name: 'del', label: 'Удалённые строки (через запятую)', widget: 'string', required: false },
+        { name: 'add', label: 'Добавленные строки (через запятую)', widget: 'string', required: false },
+        { name: 'code', label: 'Код', widget: 'text' }
+      ],
+      pattern: /^{{<\s*codediff\b([^>]*)>}}\r?\n([\s\S]*?)\r?\n{{<\s*\/codediff\s*>}}$/m,
+      fromBlock: match => {
+        const attrs = match[1];
+        return {
+          lang: (attrs.match(/lang="([^"]*)"/) || [])[1] || 'java',
+          del: (attrs.match(/del="([^"]*)"/) || [])[1] || '',
+          add: (attrs.match(/add="([^"]*)"/) || [])[1] || '',
+          code: match[2] || ''
+        };
+      },
+      toBlock: obj => {
+        const delAttr = obj.del ? ` del="${obj.del}"` : '';
+        const addAttr = obj.add ? ` add="${obj.add}"` : '';
+        return `{{< codediff lang="${obj.lang || 'java'}"${delAttr}${addAttr} >}}\n${obj.code || ''}\n{{< /codediff >}}`;
+      },
+      toPreview: obj => {
+        const delSet = new Set((obj.del || '').split(',').map(s => s.trim()));
+        const addSet = new Set((obj.add || '').split(',').map(s => s.trim()));
+        const rows = (obj.code || '').split('\n').map((line, i) => {
+          const n = String(i + 1);
+          const cls = addSet.has(n) ? ' is-add' : (delSet.has(n) ? ' is-del' : '');
+          const sign = addSet.has(n) ? '+' : (delSet.has(n) ? '-' : ' ');
+          return `<div class="cd-row${cls}"><span class="cd-num">${n}</span><span class="cd-sign">${sign}</span><span class="cd-code">${escapeHtml(line)}</span></div>`;
+        }).join('');
+        return `<div class="codediff-wrap">${rows}</div>`;
+      }
+    });
+
+    CMS.registerEditorComponent({
+      id: 'details',
+      label: 'Спойлер (Details)',
+      fields: [
+        { name: 'title', label: 'Заголовок спойлера', widget: 'string' },
+        { name: 'body', label: 'Скрытый текст', widget: 'text' }
+      ],
+      pattern: /^{{<\s*details\s+"([^"]+)"\s*>}}\r?\n([\s\S]*?)\r?\n{{<\s*\/details\s*>}}$/m,
+      fromBlock: match => ({ title: match[1], body: match[2] }),
+      toBlock: obj => `{{< details "${obj.title || 'Подробнее'}" >}}\n${obj.body || ''}\n{{< /details >}}`,
+      toPreview: obj => `<details class="spoiler-box" open><summary>${escapeHtml(obj.title)}</summary><div class="spoiler-content">${escapeHtml(obj.body)}</div></details>`
+    });
+
+    setInterval(() => {
+      document.querySelectorAll('iframe').forEach(frame => {
+        try {
+          const doc = frame.contentDocument;
+          if (!doc || !doc.body || doc.body.dataset.cmpReady) return;
+          doc.body.dataset.cmpReady = '1';
+          let activeStage = null;
+          const updatePos = (e) => {
+            if (!activeStage) return;
+            const rect = activeStage.getBoundingClientRect();
+            const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+            const box = activeStage.querySelector('.cmp-resize');
+            if (box) box.style.width = pct + '%';
+          };
+          doc.addEventListener('pointerdown', (e) => {
+            const stage = e.target.closest('.cmp-stage');
+            if (stage) {
+              activeStage = stage;
+              updatePos(e);
+            }
+          });
+          doc.addEventListener('pointermove', updatePos);
+          doc.addEventListener('pointerup', () => { activeStage = null; });
+        } catch (_) {}
+      });
+    }, 800);
+  </script>
+</body>
+</html>

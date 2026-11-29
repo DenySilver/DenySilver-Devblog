@@ -1,0 +1,172 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap');
+
+html,
+body {
+    background-color: #141517 !important;
+    background-image: radial-gradient(#26282e 1px, transparent 1px) !important;
+    background-size: 16px 16px !important;
+    color: #e4e4e7 !important;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: 16px !important;
+    line-height: 1.72 !important;
+    padding: 20px 28px !important;
+    margin: 0 auto !important;
+    max-width: 800px !important;
+}
+
+section>h2:first-child,
+[data-field]>label {
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 0.58rem !important;
+    color: #f0a830 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border: none !important;
+    margin: 18px 0 6px !important;
+    padding: 0 !important;
+    text-shadow: none !important;
+}
+
+h1 {
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 1.25rem !important;
+    line-height: 1.55 !important;
+    color: #ffffff !important;
+    margin: 10px 0 18px !important;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8) !important;
+}
+
+h2 {
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 0.95rem !important;
+    line-height: 1.55 !important;
+    color: #ffffff !important;
+    padding-bottom: 8px !important;
+    border-bottom: 2px solid #3a3d45 !important;
+    margin: 32px 0 16px !important;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8) !important;
+}
+
+h3 {
+    font-family: 'Press Start 2P', monospace !important;
+    font-size: 0.82rem !important;
+    line-height: 1.55 !important;
+    color: #f0a830 !important;
+    margin: 26px 0 12px !important;
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8) !important;
+}
+
+p {
+    margin: 0 0 16px !important;
+}
+
+a {
+    color: #f0a830 !important;
+}
+
+blockquote {
+    margin: 22px 0 !important;
+    padding: 14px 20px !important;
+    background: #1d1e22 !important;
+    border: 2px solid #565a66 !important;
+    border-left: 6px solid #f0a830 !important;
+    color: #d4d4d8 !important;
+}
+
+code {
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.88em !important;
+    background: #25272c !important;
+    color: #ffd07b !important;
+    padding: 2px 6px !important;
+    border: 1px solid #3a3d45 !important;
+}
+
+pre {
+    background: #18191c !important;
+    border: 3px solid #3a3d45 !important;
+    padding: 14px 16px !important;
+    overflow-x: auto !important;
+}
+
+pre code {
+    background: none !important;
+    border: none !important;
+    padding: 0 !important;
+    color: #e4e4e7 !important;
+}
+
+ul {
+    padding-left: 22px !important;
+}
+
+li {
+    margin-bottom: 6px !important;
+}
+
+input[type="checkbox"] {
+    accent-color: #f0a830;
+    width: 15px;
+    height: 15px;
+    vertical-align: -2px;
+    margin-right: 6px;
+}
+
+.cmp-stage {
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    cursor: ew-resize;
+}
+
+.cmp-stage img.cmp-after {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.cmp-resize {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 50%;
+    min-width: 16px;
+    max-width: 100%;
+    overflow: hidden;
+    resize: horizontal;
+    border-right: 3px solid #f0a830;
+    box-sizing: border-box;
+}
+
+.cmp-resize img.cmp-before {
+    display: block;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    pointer-events: none;
+}
+
+.cmp-resize::after {
+    content: "↔";
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    background: #f0a830;
+    color: #141517;
+    border: 2px solid #141517;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.cmp-resize::-webkit-resizer {
+    background: #f0a830;
+    border: 2px solid #141517;
+}
